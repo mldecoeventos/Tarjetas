@@ -136,8 +136,8 @@ const CAR=/^[a-z0-9_-]{1,40}$/i.test(EVT.carpeta||"")?EVT.carpeta:"",NF=Math.min
 if(CAR&&NF){let g='<div class="sec"><h3>Nosotros…</h3><div class="gal">';for(let i=1;i<=NF;i++)g+='<img loading="lazy" alt="" data-n="'+i+'" src="fiestas/'+CAR+'/'+i+'.jpg" onerror="imgErr(this)">';g+='</div></div>';
  const fi=$("secs").innerHTML.indexOf('<div class="sec"><h3>Información');$("secs").innerHTML=fi>=0?$("secs").innerHTML.slice(0,fi)+g+$("secs").innerHTML.slice(fi):$("secs").innerHTML+g;
  document.addEventListener("click",e=>{const im=e.target;if(im.tagName==="IMG"&&im.closest(".gal")){const d=document.createElement("div");d.className="lb";d.innerHTML='<img alt="" src="'+im.src+'">';d.onclick=()=>d.remove();document.body.appendChild(d)}})}
-if(CAR&&EVT.mus){const a=new Audio("fiestas/"+CAR+"/musica.mp3");a.loop=true;a.preload="none";const m=document.createElement("button");m.className="mb off";m.type="button";m.textContent="♪";m.title="Música";document.body.appendChild(m);
- m.onclick=()=>{if(a.paused){a.play().then(()=>m.classList.remove("off")).catch(()=>m.remove())}else{a.pause();m.classList.add("off")}};a.onerror=()=>m.remove()}
+if(CAR&&EVT.mus){const MX=["mp3","m4a","mpeg","mpg","ogg","wav","aac"];let mi=0;const mu=()=>"fiestas/"+CAR+"/musica."+MX[mi];const a=new Audio(mu());a.loop=true;a.preload="metadata";const m=document.createElement("button");m.className="mb off";m.type="button";m.textContent="♪";m.title="Música";document.body.appendChild(m);
+ m.onclick=()=>{if(a.paused){a.play().then(()=>m.classList.remove("off")).catch(()=>{})}else{a.pause();m.classList.add("off")}};a.onerror=()=>{mi++;if(mi<MX.length){a.src=mu();a.load()}else m.remove()}}
 const fmt=s=>s.split("-").reverse().join("/");
 const now=new Date(),hoy=now.getFullYear()+"-"+String(now.getMonth()+1).padStart(2,"0")+"-"+String(now.getDate()).padStart(2,"0");
 const cerrado=!!(EVT.limite&&hoy>EVT.limite);
