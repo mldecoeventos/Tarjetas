@@ -82,7 +82,7 @@ body.papel hr{display:none}
   <div style="font-weight:700;margin-bottom:8px">¿Venís a la fiesta?</div>
   <div class="si-no"><button class="op" id="bsi" type="button">¡Sí, voy!</button><button class="op" id="bno" type="button">No puedo</button></div>
   <label>Tu nombre y apellido</label>
-  <div class="row"><input id="n0" placeholder="Nombre y apellido" autocomplete="name"><select id="e0" aria-label="Edad"><option value="">¿Mayor o menor?</option><option value="mayor">Mayor de 13</option><option value="menor">Menor de 13</option></select></div>
+  <div class="row"><input id="n0" placeholder="Nombre y apellido" autocomplete="name"><select id="e0" aria-label="Edad"></select></div>
   <select id="d0" class="ds" aria-label="Alimentación"></select><input id="o0" class="ot" placeholder="¿Cuál? (ej.: alergia a los frutos secos)" maxlength="60" hidden>
   <div id="extra"></div>
   <button class="mini" id="add" type="button">+ Agregar acompañante</button>
@@ -97,6 +97,9 @@ body.papel hr{display:none}
 let EVT=null;try{const h=location.hash.slice(1).replace(/-/g,"+").replace(/_/g,"/");EVT=JSON.parse(decodeURIComponent(escape(atob(h))))}catch(e){}
 if(!EVT||!EVT.name){document.body.innerHTML='<div style="color:#fff;padding:28px;font:17px system-ui;text-align:center">Este link está incompleto.<br>Pedí que te lo reenvíen.</div>';throw new Error("sin datos")}
 EVT.famWA=String(EVT.famWA||"").replace(/\D/g,"");EVT.c1=EVT.c1||"#5b2a6e";EVT.c2=EVT.c2||"#d9a441";EVT.bg=EVT.bg||"#fbf5ec";
+const CG=(EVT.cg===undefined||EVT.cg===""||isNaN(+EVT.cg))?2:Math.max(0,Math.min(17,+EVT.cg)),CM=Math.max(CG+1,(EVT.cm===undefined||EVT.cm===""||isNaN(+EVT.cm))?12:Math.min(18,+EVT.cm));
+const AGE_OPTS='<option value="">Edad</option><option value="bebe">'+(CG===0?'Menos de 1 año':'0 a '+CG+' años')+'</option><option value="menor">'+(CG+1)+' a '+CM+' años</option><option value="mayor">'+(CM+1)+' años o más</option>';
+function ageL(e){e=String(e||"");return e==="bebe"?(CG===0?"menos de 1 año":"0 a "+CG+" años"):e==="menor"?(CG+1)+" a "+CM+" años":e==="mayor"?(CM+1)+" años o más":e+" años"}
 const $=i=>document.getElementById(i);
 const r=document.documentElement.style;r.setProperty("--c1",EVT.c1);r.setProperty("--c2",EVT.c2);r.setProperty("--bg",EVT.bg);
 $("sub").textContent=EVT.sub;$("name").textContent=EVT.name;$("hora").textContent=EVT.hora;$("lugar").textContent=EVT.lugar;$("msg").textContent=EVT.msg;
@@ -154,25 +157,25 @@ const OPTS='<option value="">Sin restricciones alimentarias</option><option valu
 const LB={celiaco:"Celíaco/a",vegano:"Vegano/a",vegetariano:"Vegetariano/a"};
 function bind(sel,inp){sel.innerHTML=OPTS;sel.onchange=()=>{inp.hidden=sel.value!=="otra";if(!inp.hidden)inp.focus()}}
 function diet(sel,inp){return sel.value==="otra"?"otra:"+inp.value.trim().slice(0,60):sel.value}
-bind($("d0"),$("o0"));
+bind($("d0"),$("o0"));$("e0").innerHTML=AGE_OPTS;
 let va=null,ex=0;
 function pick(v){va=v;$("bsi").classList.toggle("on",v);$("bno").classList.toggle("on",!v);$("add").style.display=v?"":"none";$("extra").style.display=v?"":"none"}
 $("bsi").onclick=()=>pick(true);$("bno").onclick=()=>pick(false);
-$("add").onclick=()=>{ex++;const d=document.createElement("div");d.innerHTML='<label>Acompañante <button class="x" type="button" title="Quitar">✕</button></label><div class="row"><input class="an" placeholder="Nombre y apellido"><select class="ae" aria-label="Edad"><option value="">¿Mayor o menor?</option><option value="mayor">Mayor de 13</option><option value="menor">Menor de 13</option></select></div><select class="ds ad" aria-label="Alimentación"></select><input class="ot ao" placeholder="¿Cuál? (ej.: alergia a los frutos secos)" maxlength="60" hidden>';bind(d.querySelector(".ad"),d.querySelector(".ao"));d.querySelector(".x").onclick=()=>d.remove();$("extra").appendChild(d)};
+$("add").onclick=()=>{ex++;const d=document.createElement("div");d.innerHTML='<label>Acompañante <button class="x" type="button" title="Quitar">✕</button></label><div class="row"><input class="an" placeholder="Nombre y apellido"><select class="ae" aria-label="Edad">'+AGE_OPTS+'</select></div><select class="ds ad" aria-label="Alimentación"></select><input class="ot ao" placeholder="¿Cuál? (ej.: alergia a los frutos secos)" maxlength="60" hidden>';bind(d.querySelector(".ad"),d.querySelector(".ao"));d.querySelector(".x").onclick=()=>d.remove();$("extra").appendChild(d)};
 $("send").onclick=()=>{
  const n=$("n0").value.trim(),e=$("e0").value.trim();
  if(cerrado)return $("err").textContent="El plazo para confirmar terminó.";
  if(va===null)return $("err").textContent="Elegí si venís o no.";
  if(!n)return $("err").textContent="Escribí tu nombre y apellido.";
- if(va&&!e)return $("err").textContent="Elegí si sos mayor o menor de 13 años.";
+ if(va&&!e)return $("err").textContent="Elegí tu edad.";
  if(va&&$("d0").value==="otra"&&!$("o0").value.trim())return $("err").textContent="Contanos cuál es tu intolerancia o alergia.";
  const g=[{n:n,e:va?e:"",d:va?diet($("d0"),$("o0")):""}];let bad="",nob="";
  if(va)document.querySelectorAll("#extra > div").forEach(d=>{const a=d.querySelector(".an").value.trim(),b=d.querySelector(".ae").value.trim(),sl=d.querySelector(".ad"),ot=d.querySelector(".ao");if(!a)return;if(!b){nob=a;return}if(sl.value==="otra"&&!ot.value.trim())bad=a;g.push({n:a,e:b,d:diet(sl,ot)})});
- if(nob)return $("err").textContent="Elegí si "+nob+" es mayor o menor de 13 años.";
+ if(nob)return $("err").textContent="Elegí la edad de "+nob+".";
  if(bad)return $("err").textContent="Contanos cuál es la intolerancia o alergia de "+bad+".";
  const code=btoa(unescape(encodeURIComponent(JSON.stringify({v:1,ev:EVT.name,ok:va?1:0,g:g,m:$("msgf").value.trim().slice(0,200)}))));
  let t="*Confirmación · "+EVT.name+"*\n"+(va?"✅ Asiste":"❌ No puede asistir")+"\n";
- g.forEach(x=>t+="• "+x.n+(x.e?" ("+(x.e==="mayor"?"mayor de 13":x.e==="menor"?"menor de 13":x.e+" años")+")":"")+(x.d?" — "+(LB[x.d]||"Otra: "+x.d.split(":").slice(1).join(":")):"")+"\n");
+ g.forEach(x=>t+="• "+x.n+(x.e?" ("+ageL(x.e)+")":"")+(x.d?" — "+(LB[x.d]||"Otra: "+x.d.split(":").slice(1).join(":")):"")+"\n");
  {const mm=$("msgf").value.trim().slice(0,200);if(mm)t+="💬 "+mm+"\n"}t+="\n[RSVP:"+code+"]";
  $("err").textContent="";
  location.href="https://wa.me/"+EVT.famWA+"?text="+encodeURIComponent(t);
