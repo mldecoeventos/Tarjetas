@@ -162,6 +162,7 @@ let va=null,ex=0;
 function pick(v){va=v;$("bsi").classList.toggle("on",v);$("bno").classList.toggle("on",!v);$("add").style.display=v?"":"none";$("extra").style.display=v?"":"none"}
 $("bsi").onclick=()=>pick(true);$("bno").onclick=()=>pick(false);
 $("add").onclick=()=>{ex++;const d=document.createElement("div");d.innerHTML='<label>Acompañante <button class="x" type="button" title="Quitar">✕</button></label><div class="row"><input class="an" placeholder="Nombre y apellido"><select class="ae" aria-label="Edad">'+AGE_OPTS+'</select></div><select class="ds ad" aria-label="Alimentación"></select><input class="ot ao" placeholder="¿Cuál? (ej.: alergia a los frutos secos)" maxlength="60" hidden>';bind(d.querySelector(".ad"),d.querySelector(".ao"));d.querySelector(".x").onclick=()=>d.remove();$("extra").appendChild(d)};
+if(/^https:\/\/script\.google\.com\//.test(EVT.sh||""))$("send").textContent="Enviar confirmación";
 $("send").onclick=()=>{
  const n=$("n0").value.trim(),e=$("e0").value.trim();
  if(cerrado)return $("err").textContent="El plazo para confirmar terminó.";
@@ -178,7 +179,16 @@ $("send").onclick=()=>{
  g.forEach(x=>t+="• "+x.n+(x.e?" ("+ageL(x.e)+")":"")+(x.d?" — "+(LB[x.d]||"Otra: "+x.d.split(":").slice(1).join(":")):"")+"\n");
  {const mm=$("msgf").value.trim().slice(0,200);if(mm)t+="💬 "+mm+"\n"}t+="\n[RSVP:"+code+"]";
  $("err").textContent="";
- location.href="https://wa.me/"+EVT.famWA+"?text="+encodeURIComponent(t);
+ const wurl="https://wa.me/"+EVT.famWA+"?text="+encodeURIComponent(t),okSh=/^https:\/\/script\.google\.com\/(a\/[\w.-]+\/)?macros\/s\/[\w-]+\/exec$/.test(EVT.sh||"");
+ if(!okSh){location.href=wurl;return}
+ const filas=g.map(x=>[x.n,x.e?ageL(x.e):"",x.d?(LB[x.d]||"Otra: "+x.d.split(":").slice(1).join(":")):"Sin restricciones"]),btn=$("send");
+ btn.disabled=true;btn.textContent="Enviando…";
+ fetch(EVT.sh,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({fiesta:EVT.name,ok:va?1:0,filas:filas,msg:$("msgf").value.trim().slice(0,200),code:code})}).then(()=>{
+  const f=document.querySelector(".f"),cw=$("cal").parentNode;
+  f.innerHTML='<div style="text-align:center;padding:10px 0"><div style="font-size:2.4rem">'+(va?"🎉":"💌")+'</div><h3 style="margin:.4em 0">'+(va?"¡Listo! Recibimos tu confirmación":"Gracias por avisarnos")+'</h3><p>'+(va?"Te esperamos.":"Lamentamos que no puedas venir.")+'</p></div>';
+  if(EVT.famWA){const a=document.createElement("a");a.href=wurl;a.target="_blank";a.rel="noopener";a.textContent="¿Algo no salió bien? Avisar por WhatsApp";a.style.cssText="display:block;text-align:center;font-size:.8rem;opacity:.7;margin-top:6px;color:inherit";f.appendChild(a)}
+  f.appendChild(cw)
+ }).catch(()=>{btn.disabled=false;btn.textContent="Enviar confirmación";$("err").textContent="No pudimos enviar tu respuesta. Revisá tu conexión e intentá de nuevo."});
 };
 pick(true);
 </script></body></html>
